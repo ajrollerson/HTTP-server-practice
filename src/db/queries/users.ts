@@ -1,0 +1,53 @@
+import { PgTableWithColumns } from "drizzle-orm/pg-core";
+import { db } from "../index.js";
+import { NewUser, users, NewChirp, chirps } from "../schema.js";
+import { asc, eq } from "drizzle-orm";
+import { hashPassword, checkPasswordHash } from "../../api/auth.js";
+
+export async function createUser(user: NewUser) {
+  const [result] = await db
+    .insert(users)
+    .values(user)
+    .onConflictDoNothing()
+    .returning();
+  return result;
+}
+
+export async function reset() {
+  return await db.delete(users);
+}
+
+export async function createChirp(chirp: NewChirp) {
+  const [result] = await db
+    .insert(chirps)
+    .values(chirp)
+    .returning();
+  return result;
+}
+
+export async function getChirps() {
+  const sortedUsers = await db
+  .select()
+  .from(chirps)
+  .orderBy(asc(chirps.createdAt));
+  return sortedUsers
+}
+
+export async function getChirp(id: string) {
+  const oneChirp = await db
+  .select()
+  .from(chirps)
+  .where(eq(chirps.id, id));
+  if (!oneChirp[0]) {
+    return undefined
+  }
+  return oneChirp[0]
+}
+
+export async function getUserByEmail(email: string) {
+  const user = await db
+  .select()
+  .from(users)
+  .where(eq(users.email, email));
+  return user[0]
+}
