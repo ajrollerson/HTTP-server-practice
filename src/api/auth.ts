@@ -1,7 +1,8 @@
 import * as argon2 from 'argon2';
 import jwt from "jsonwebtoken";
-import { BadRequestError, UnauthorizedError } from './errors.js';
+import { BadRequestError, UnauthorizedError, NotFoundError } from './errors.js';
 import type { JwtPayload } from "jsonwebtoken";
+import type { Request } from 'express';
 
 type payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
 
@@ -40,4 +41,16 @@ export function validateJWT(tokenString: string, secret: string): string {
     }
 
     return result.sub
+}
+
+export function getBearerToken(req: Request): string {
+    const bearerToken = req.get("Authorization");
+    if (!bearerToken) {
+        throw new UnauthorizedError("Header not found!");
+    }
+    const header = "Bearer ";
+    if (!bearerToken.startsWith(header)) {
+        throw new UnauthorizedError("Header not formatted correctly!");
+    }
+    return bearerToken.slice(header.length).trim();
 }

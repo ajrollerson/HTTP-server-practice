@@ -22,3 +22,38 @@ describe("Password Hashing", () => {
     expect(result).toBe(false);
   });
 });
+
+describe("JWT Authentication", () => {
+  const secret = "super-secret-key";
+  const userID = "user-123-abc";
+
+  it("should create and validate a valid JWT", () => {
+
+    const token = makeJWT(userID, 60, secret);
+
+    const returnedID = validateJWT(token, secret);
+
+    expect(returnedID).toBe(userID);
+  });
+
+  it("should reject an expired JWT", () => {
+    
+    const token = makeJWT(userID, -10, secret);
+
+    
+    expect(() => {
+      validateJWT(token, secret);
+    }).toThrow();
+  });
+
+  it("should reject a JWT signed with a different secret", () => {
+    const wrongSecret = "wrong-secret-key";
+    
+    const token = makeJWT(userID, 60, wrongSecret);
+
+
+    expect(() => {
+      validateJWT(token, secret);
+    }).toThrow();
+  });
+});

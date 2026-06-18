@@ -2,7 +2,8 @@ import type { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
 import { BadRequestError, UnauthorizedError } from "./errors.js";
 import { createUser, getUserByEmail } from "../db/queries/users.js";
-import { hashPassword, checkPasswordHash } from "./auth.js";
+import { hashPassword, checkPasswordHash, makeJWT } from "./auth.js";
+import { config } from "../config.js";
 
 export async function createNewUser(req: Request, res: Response) {
   type Parameters = {
@@ -28,6 +29,7 @@ export async function loginHandler(req: Request, res: Response) {
   type LoginRequestBody = {
     password: string;
     email: string;
+    expiresInSeconds?: number;
   };
 
   const params: LoginRequestBody = req.body;
@@ -44,9 +46,25 @@ export async function loginHandler(req: Request, res: Response) {
     throw new UnauthorizedError("Unauthorized!")
   }
 
+  const maxExpiration = 3600;
+  const defaultExpiration = 3600;
+
+  let duration = defaultExpiration;
+
+  if (params.expiresInSeconds !== undefined) {
+  duration = Math.min(params.expiresInSeconds, maxExpiration);
+  }
+
+  const userToken = makeJWT(user.id, duration, config.api.secret)
+
   const { hashedPassword, ...userResponse } = user
 
-  respondWithJSON(res, 200, userResponse);
+  const userResponseBody = {
+    ...userResponse,
+    token: userToken,
+  };
+
+  respondWithJSON(res, 200, userResponseBody);
 
 }
 

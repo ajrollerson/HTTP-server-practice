@@ -15,6 +15,7 @@ export type APIConfig = {
   fileServerHits: number;
   port: number;
   platform: string;
+  secret: string;
 };
 
 export type Config = {
@@ -30,7 +31,8 @@ export const config: Config = {
     api: {
       fileServerHits: 0,
       port: 8080,
-      platform: envOrThrow("PLATFORM")
+      platform: envOrThrow("PLATFORM"),
+      secret: envOrThrow("SECRET")
     }
 }
 
