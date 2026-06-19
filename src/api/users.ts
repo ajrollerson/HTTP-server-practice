@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
 import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
-import { createUser, getUserByEmail } from "../db/queries/users.js";
+import { changeUserDetails, createUser, getUserByEmail } from "../db/queries/users.js";
 import { saveRefreshToken, getUser, revokeToken } from "../db/queries/refresh.js";
-import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken } from "./auth.js";
+import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken, validateJWT } from "./auth.js";
 import { config } from "../config.js";
 
 export async function createNewUser(req: Request, res: Response) {
@@ -84,6 +84,22 @@ export async function revokeHandler(req: Request, res: Response) {
   res.status(204).end();
 }
 
+export async function updateDetails(req: Request, res: Response) {
+  type changeRequestBody = {
+      password: string;
+      email: string;
+  };
 
+  const params: changeRequestBody = req.body;
+
+  const token = getBearerToken(req);
+  const ownerID = validateJWT(token, config.api.secret);
+  const newPassword = await hashPassword(params.password)
+  const request = await changeUserDetails(newPassword, params.email, ownerID)
+
+  const { hashedPassword, ...userResponse } = request
+
+  respondWithJSON(res, 200, userResponse)
+}
 
 

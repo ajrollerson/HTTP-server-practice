@@ -1,3 +1,4 @@
+import { ExecOptionsWithStringEncoding } from "node:child_process";
 import { db } from "../index.js";
 import { NewUser, users, NewChirp, chirps } from "../schema.js";
 import { asc, eq } from "drizzle-orm";
@@ -49,4 +50,13 @@ export async function getUserByEmail(email: string) {
   .from(users)
   .where(eq(users.email, email));
   return user[0]
+}
+
+export async function changeUserDetails(hashedPassword: string, email: string, userId: string) {
+  const [user] = await db
+    .update(users)
+    .set({hashedPassword: hashedPassword, email: email  })
+    .where(eq(users.id, userId))
+    .returning();
+  return user
 }
