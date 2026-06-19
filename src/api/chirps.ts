@@ -12,6 +12,9 @@ export async function createChirphandler(req: Request, res: Response) {
         userId: string;
     };
 
+    const token = getBearerToken(req);
+    const ownerID = validateJWT(token, config.api.secret);
+
     const params = req.body;
 
     const maxChirpLength = 140;
@@ -27,9 +30,6 @@ export async function createChirphandler(req: Request, res: Response) {
 
     }
     const cleanedBody = paramList.join(" ")
-
-    const token = getBearerToken(req);
-    const ownerID = validateJWT(token, config.api.secret);
 
     const newchirp = await createChirp({ body: cleanedBody, userId: ownerID });
 

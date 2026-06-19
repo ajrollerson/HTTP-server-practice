@@ -1,8 +1,7 @@
-import { PgTableWithColumns } from "drizzle-orm/pg-core";
 import { db } from "../index.js";
 import { NewUser, users, NewChirp, chirps } from "../schema.js";
 import { asc, eq } from "drizzle-orm";
-import { hashPassword, checkPasswordHash } from "../../api/auth.js";
+
 
 export async function createUser(user: NewUser) {
   const [result] = await db

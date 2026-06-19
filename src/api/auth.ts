@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { BadRequestError, UnauthorizedError, NotFoundError } from './errors.js';
 import type { JwtPayload } from "jsonwebtoken";
 import type { Request } from 'express';
+import crypto from "node:crypto";
 
 type payload = Pick<JwtPayload, "iss" | "sub" | "iat" | "exp">;
 
@@ -29,7 +30,7 @@ export function validateJWT(tokenString: string, secret: string): string {
     try {
         result = jwt.verify(tokenString, secret) as payload;
     } catch (err) {
-        throw new BadRequestError("Failed to parse");
+        throw new UnauthorizedError("Invalid token");
     }
 
     if (result.iss !== "chirpy") {
@@ -53,4 +54,8 @@ export function getBearerToken(req: Request): string {
         throw new UnauthorizedError("Header not formatted correctly!");
     }
     return bearerToken.slice(header.length).trim();
+}
+
+export function makeRefreshToken() {
+    return crypto.randomBytes(32).toString('hex');
 }

@@ -1,8 +1,9 @@
 import type { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
-import { BadRequestError, UnauthorizedError } from "./errors.js";
+import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
 import { createUser, getUserByEmail } from "../db/queries/users.js";
-import { hashPassword, checkPasswordHash, makeJWT } from "./auth.js";
+import { saveRefreshToken, getUser, revokeToken } from "../db/queries/refresh.js";
+import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken } from "./auth.js";
 import { config } from "../config.js";
 
 export async function createNewUser(req: Request, res: Response) {
@@ -29,7 +30,6 @@ export async function loginHandler(req: Request, res: Response) {
   type LoginRequestBody = {
     password: string;
     email: string;
-    expiresInSeconds?: number;
   };
 
   const params: LoginRequestBody = req.body;
@@ -46,26 +46,42 @@ export async function loginHandler(req: Request, res: Response) {
     throw new UnauthorizedError("Unauthorized!")
   }
 
-  const maxExpiration = 3600;
   const defaultExpiration = 3600;
+  
+  const userToken = makeJWT(user.id, defaultExpiration, config.api.secret)
 
-  let duration = defaultExpiration;
-
-  if (params.expiresInSeconds !== undefined) {
-  duration = Math.min(params.expiresInSeconds, maxExpiration);
+  const refreshToken = makeRefreshToken()
+  const save = await saveRefreshToken(user.id, refreshToken)
+  if (!save) {
+    throw new Error("Database error! Please try again later.")
   }
 
-  const userToken = makeJWT(user.id, duration, config.api.secret)
 
   const { hashedPassword, ...userResponse } = user
 
   const userResponseBody = {
     ...userResponse,
     token: userToken,
+    refreshToken: refreshToken,
   };
 
   respondWithJSON(res, 200, userResponseBody);
 
+}
+
+export async function refreshHandler(req: Request, res: Response) {
+  const bearerToken = getBearerToken(req)
+  const user = await getUser(bearerToken)
+  if (!user) {
+    throw new UnauthorizedError("User not found!")
+  }
+  respondWithJSON(res, 200, { token: makeJWT(user.user.id, 3600, config.api.secret)})
+}
+
+export async function revokeHandler(req: Request, res: Response) {
+  const bearerToken = getBearerToken(req)
+  await revokeToken(bearerToken)
+  res.status(204).end();
 }
 
 

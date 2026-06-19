@@ -3,7 +3,7 @@ process.loadEnvFile()
 import express from "express";
 import { handlerReadiness, metricsHandler} from "./api/readiness.js";
 import { middlewareLogResponses, middlewareMetricsInc, errorMiddleWare } from "./api/middleware.js";
-import { createNewUser, loginHandler } from "./api/users.js"; 
+import { createNewUser, loginHandler, refreshHandler, revokeHandler } from "./api/users.js"; 
 import { createChirphandler, handlerChirpsRetrieve, handlerChirpRetrieve } from "./api/chirps.js";
 import { resetHandler } from "./api/reset.js";
 import { config } from "./config.js";
@@ -30,6 +30,8 @@ app.post("/admin/reset", resetHandler)
 app.post("/api/users", createNewUser)
 app.post("/api/chirps", createChirphandler)
 app.post("/api/login", loginHandler)
+app.post("/api/refresh", refreshHandler)
+app.post("/api/revoke", revokeHandler)
 app.get("/api/chirps", handlerChirpsRetrieve)
 app.get("/api/chirps/:chirpId", handlerChirpRetrieve)
 app.use(errorMiddleWare);
