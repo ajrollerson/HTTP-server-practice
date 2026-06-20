@@ -1,7 +1,7 @@
 import { ExecOptionsWithStringEncoding } from "node:child_process";
 import { db } from "../index.js";
 import { NewUser, users, NewChirp, chirps } from "../schema.js";
-import { asc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 
 
 export async function createUser(user: NewUser) {
@@ -25,13 +25,20 @@ export async function createChirp(chirp: NewChirp) {
   return result;
 }
 
-export async function getChirps(authorId?: string) {
+export async function getChirps(authorId?: string, sort?: string) {
+
   if (authorId) {
     const sortedUsers = await db
     .select()
     .from(chirps)
     .where(eq(chirps.userId, authorId))
     .orderBy(asc(chirps.createdAt));
+    return sortedUsers
+  } else if (sort === "desc") {
+    const sortedUsers = await db
+    .select()
+    .from(chirps)
+    .orderBy(desc(chirps.createdAt));
     return sortedUsers
   } else {
     const sortedUsers = await db

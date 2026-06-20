@@ -40,12 +40,20 @@ export async function createChirphandler(req: Request, res: Response) {
 
 export async function handlerChirpsRetrieve(req: Request, res: Response) {
     let authorId: string | undefined = undefined;
+    let sort: string | undefined = undefined;
+
     let authorIdQuery = req.query.authorId;
     if (typeof authorIdQuery === "string") {
         authorId = authorIdQuery;
     }
 
-    const result = await getChirps(authorId)
+    let sortChoice = req.query.sort;
+    if (typeof sortChoice === "string") {
+        sort = sortChoice;
+    }
+
+
+    const result = await getChirps(authorId, sort)
 
     respondWithJSON(res, 200, result)
 };
