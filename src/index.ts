@@ -3,8 +3,8 @@ process.loadEnvFile()
 import express from "express";
 import { handlerReadiness, metricsHandler} from "./api/readiness.js";
 import { middlewareLogResponses, middlewareMetricsInc, errorMiddleWare } from "./api/middleware.js";
-import { createNewUser, loginHandler, refreshHandler, revokeHandler, updateDetails } from "./api/users.js"; 
-import { createChirphandler, handlerChirpsRetrieve, handlerChirpRetrieve } from "./api/chirps.js";
+import { becomeChirpRedHandler, createNewUser, loginHandler, refreshHandler, revokeHandler, updateDetails } from "./api/users.js"; 
+import { createChirphandler, handlerChirpsRetrieve, handlerChirpRetrieve, deleteChirpHandler } from "./api/chirps.js";
 import { resetHandler } from "./api/reset.js";
 import { config } from "./config.js";
 
@@ -28,6 +28,7 @@ app.get("/api/healthz", handlerReadiness);
 app.get("/admin/metrics", metricsHandler)
 app.post("/admin/reset", resetHandler)
 app.post("/api/users", createNewUser)
+app.post("/api/polka/webhooks", becomeChirpRedHandler)
 app.post("/api/chirps", createChirphandler)
 app.post("/api/login", loginHandler)
 app.post("/api/refresh", refreshHandler)
@@ -35,6 +36,7 @@ app.post("/api/revoke", revokeHandler)
 app.put("/api/users", updateDetails)
 app.get("/api/chirps", handlerChirpsRetrieve)
 app.get("/api/chirps/:chirpId", handlerChirpRetrieve)
+app.delete("/api/chirps/:chirpId", deleteChirpHandler)
 app.use(errorMiddleWare);
 
 

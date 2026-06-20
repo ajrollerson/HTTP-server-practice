@@ -10,7 +10,7 @@ export class UnauthorizedError extends Error {
   }
 }
 
-export class ForbiddenError extends Error {
+export class UserForbiddenError extends Error {
   constructor(message: string) {
     super(message);
   }

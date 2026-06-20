@@ -36,6 +36,20 @@
       "when": 1781769000679,
       "tag": "0004_complex_jazinda",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1781943371828,
+      "tag": "0005_broken_energizer",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1781943612996,
+      "tag": "0006_lush_pete_wisdom",
+      "breakpoints": true
     }
   ]
 }

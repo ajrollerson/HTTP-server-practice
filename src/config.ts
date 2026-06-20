@@ -16,6 +16,7 @@ export type APIConfig = {
   port: number;
   platform: string;
   secret: string;
+  polkaKey: string;
 };
 
 export type Config = {
@@ -32,7 +33,8 @@ export const config: Config = {
       fileServerHits: 0,
       port: 8080,
       platform: envOrThrow("PLATFORM"),
-      secret: envOrThrow("SECRET")
+      secret: envOrThrow("SECRET"),
+      polkaKey: envOrThrow("POLKA_KEY")
     }
 }
 

@@ -59,3 +59,15 @@ export function getBearerToken(req: Request): string {
 export function makeRefreshToken() {
     return crypto.randomBytes(32).toString('hex');
 }
+
+export function getAPIKey(req: Request): string {
+    const APIKey = req.get("Authorization");
+    if (!APIKey) {
+        throw new UnauthorizedError("Header not found!");
+    }
+    const header = "ApiKey ";
+    if (!APIKey.startsWith(header)) {
+        throw new UnauthorizedError("Header not formatted correctly!");
+    }
+    return APIKey.slice(header.length).trim();
+}

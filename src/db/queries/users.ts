@@ -44,6 +44,14 @@ export async function getChirp(id: string) {
   return oneChirp[0]
 }
 
+export async function deleteChirp(id: string) {
+  const oneChirp = await db
+  .delete(chirps)
+  .where(eq(chirps.id, id))
+  .returning();
+  return oneChirp.length > 0
+}
+
 export async function getUserByEmail(email: string) {
   const user = await db
   .select()
@@ -59,4 +67,13 @@ export async function changeUserDetails(hashedPassword: string, email: string, u
     .where(eq(users.id, userId))
     .returning();
   return user
+}
+
+export async function becomeChirpyRed(userId: string) {
+  const user = await db
+    .update(users)
+    .set({isChirpyRed: true })
+    .where(eq(users.id, userId))
+    .returning();
+  return user.length > 0
 }

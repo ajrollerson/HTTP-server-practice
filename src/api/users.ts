@@ -1,9 +1,9 @@
 import type { Request, Response } from "express";
 import { respondWithJSON } from "./json.js";
 import { BadRequestError, NotFoundError, UnauthorizedError } from "./errors.js";
-import { changeUserDetails, createUser, getUserByEmail } from "../db/queries/users.js";
+import { becomeChirpyRed, changeUserDetails, createUser, getUserByEmail } from "../db/queries/users.js";
 import { saveRefreshToken, getUser, revokeToken } from "../db/queries/refresh.js";
-import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken, validateJWT } from "./auth.js";
+import { hashPassword, checkPasswordHash, makeJWT, makeRefreshToken, getBearerToken, validateJWT, getAPIKey } from "./auth.js";
 import { config } from "../config.js";
 
 export async function createNewUser(req: Request, res: Response) {
@@ -102,4 +102,32 @@ export async function updateDetails(req: Request, res: Response) {
   respondWithJSON(res, 200, userResponse)
 }
 
+
+export async function becomeChirpRedHandler(req: Request, res: Response) {
+  type upgradeRequestBody = {
+      event: string,
+      data: {
+        userId: string
+    };
+  }
+
+  const AuthorizationKey = getAPIKey(req)
+  if (AuthorizationKey !== config.api.polkaKey) {
+    return res.status(401).end()
+  }
+
+  const params: upgradeRequestBody = req.body
+
+  if (params.event !== "user.upgraded") {
+    return res.status(204).end()
+  } 
+    
+  const upgrade = await becomeChirpyRed(params.data.userId)
+
+  if (upgrade) {
+    return res.status(204).send()
+  } else {
+    return res.status(404).end()
+  }
+}
 
