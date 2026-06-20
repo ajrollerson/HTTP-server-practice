@@ -25,12 +25,21 @@ export async function createChirp(chirp: NewChirp) {
   return result;
 }
 
-export async function getChirps() {
-  const sortedUsers = await db
-  .select()
-  .from(chirps)
-  .orderBy(asc(chirps.createdAt));
-  return sortedUsers
+export async function getChirps(authorId?: string) {
+  if (authorId) {
+    const sortedUsers = await db
+    .select()
+    .from(chirps)
+    .where(eq(chirps.userId, authorId))
+    .orderBy(asc(chirps.createdAt));
+    return sortedUsers
+  } else {
+    const sortedUsers = await db
+    .select()
+    .from(chirps)
+    .orderBy(asc(chirps.createdAt));
+    return sortedUsers
+  }
 }
 
 export async function getChirp(id: string) {

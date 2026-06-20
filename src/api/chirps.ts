@@ -38,8 +38,14 @@ export async function createChirphandler(req: Request, res: Response) {
 };
 
 
-export async function handlerChirpsRetrieve(_: Request, res: Response) {
-    const result = await getChirps()
+export async function handlerChirpsRetrieve(req: Request, res: Response) {
+    let authorId: string | undefined = undefined;
+    let authorIdQuery = req.query.authorId;
+    if (typeof authorIdQuery === "string") {
+        authorId = authorIdQuery;
+    }
+
+    const result = await getChirps(authorId)
 
     respondWithJSON(res, 200, result)
 };
